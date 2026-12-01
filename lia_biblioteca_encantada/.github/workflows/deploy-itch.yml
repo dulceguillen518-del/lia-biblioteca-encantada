@@ -1,0 +1,35 @@
+
+name: Publicar juego en itch.io
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar Butler
+        run: |
+          curl -L -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
+          unzip butler.zip
+          chmod +x butler
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Publicar en itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_USER: ${{ vars.ITCH_USER }}
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+        run: |
+          if [ ! -d "Builds/Web" ]; then
+            echo "No se encontró la carpeta Builds/Web"
+            exit 1
+          fi
+          butler push Builds/Web "$ITCH_USER/$ITCH_GAME:html5"
